@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react';
-import { supabase } from '../lib/supabase';
+import { remember, supabase } from '../lib/supabase';
 import { toast } from '../components/ui';
 
 type Mode = 'in' | 'up' | 'reset' | 'checkEmail' | 'resetSent';
 
 export function LoginPage() {
   const [mode, setMode] = useState<Mode>('in');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(remember.email);
+  const [keep, setKeep] = useState(remember.on);
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -25,6 +26,7 @@ export function LoginPage() {
     setBusy(true); setError(''); setUnconfirmed(false);
     try {
       if (mode === 'in') {
+        remember.set(keep, email);
         const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
         if (error) {
           if (/not confirmed/i.test(error.message)) { setUnconfirmed(true); setError('Your email is not confirmed yet. Open the confirmation email we sent you, or send it again below.'); }
@@ -84,6 +86,7 @@ export function LoginPage() {
         )}
         <label>Email<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         {mode !== 'reset' && <label>Password{mode === 'up' && <small> at least 8 characters</small>}<input type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} minLength={8} required value={pw} onChange={(e) => setPw(e.target.value)} /></label>}
+        {mode === 'in' && <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} style={{ width: 22, height: 22, minHeight: 0, margin: 0 }} />Remember me on this device</label>}
         {error && <p role="alert" style={{ margin: 0, color: 'var(--red)', fontWeight: 600 }}>{error}</p>}
         <button className="btn" disabled={busy}>{busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create account' : 'Send reset link'}</button>
         {unconfirmed && <button type="button" className="btn b2" disabled={busy} onClick={resend}>Send the confirmation email again</button>}
