@@ -18,8 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install PostgreSQL 16
-        run: sudo apt-get update && sudo apt-get install -y postgresql-16
+      - name: Install PostgreSQL
+        # the distribution's default version (15 or newer); test-db.sh finds its binaries
+        run: sudo apt-get update && sudo apt-get install -y postgresql
       - name: Migration and security tests
-        run: sudo -u postgres env PG_BIN=/usr/lib/postgresql/16/bin bash scripts/test-db.sh
+        run: sudo -u postgres bash scripts/test-db.sh
         # runs as the postgres OS user because initdb refuses to run as root
