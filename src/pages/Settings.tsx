@@ -4,6 +4,7 @@ import { Empty, toast } from '../components/ui';
 import { CURRENCIES } from '../lib/constants';
 import { pullAll, rpc } from '../offline/sync';
 import { useSettings } from '../offline/hooks';
+import { generateVapidKeys } from '../lib/push';
 
 const SELLER: [string, string][] = [['name', 'Business name'], ['a1', 'Address line 1'], ['a2', 'City, state, PIN'], ['gstin', 'GSTIN'], ['pan', 'PAN'], ['tel', 'Phone'], ['email', 'Email'], ['bank', 'Bank and branch'], ['acname', 'Account name'], ['acno', 'Account number'], ['ifsc', 'IFSC'], ['swift', 'SWIFT'], ['upi', 'UPI ID'], ['lut', 'LUT ARN'], ['sign', 'Authorised signatory'], ['city', 'Jurisdiction city'], ['tagline', 'Invoice tagline']];
 
@@ -32,6 +33,28 @@ export function SettingsPage() {
         {SELLER.map(([k, l]) => <label key={k}>{l}<input value={v.seller?.[k] || ''} onChange={(e) => setV({ ...v, seller: { ...v.seller, [k]: e.target.value } })} /></label>)}
       </div></div>
       <button className="btn">Save settings</button>
+      <PushKeys />
     </form>
+  );
+}
+
+/** One-time setup helper: makes the key pair that push notifications need. */
+function PushKeys() {
+  const [k, setK] = useState<{ publicKey: string; privateKey: string } | null>(null);
+  const copy = (t: string) => navigator.clipboard.writeText(t).then(() => toast('Copied'));
+  const row = (label: string, v: string, note: string) => (
+    <div style={{ display: 'grid', gap: 4 }}><b className="sm">{label}</b><code style={{ overflowWrap: 'anywhere', fontSize: 13 }}>{v}</code>
+      <div className="row"><button type="button" className="btn gh sm" onClick={() => copy(v)}>Copy</button><span className="sm mute">{note}</span></div></div>
+  );
+  return (
+    <div className="card"><h3>Push notification keys (one-time setup)</h3>
+      <p className="sm" style={{ margin: '4px 0 8px' }}>Only needed once, when switching on push alerts. The keys are made on this device and are not saved by the app.</p>
+      {!k ? <button type="button" className="btn b2" onClick={async () => setK(await generateVapidKeys())}>Make push keys</button> : (
+        <div style={{ display: 'grid', gap: 12 }}>
+          {row('Public key', k.publicKey, 'goes in Supabase (VAPID_PUBLIC_KEY) and in Vercel (VITE_VAPID_PUBLIC_KEY)')}
+          {row('Private key', k.privateKey, 'goes in Supabase only (VAPID_PRIVATE_KEY). Never share it.')}
+        </div>
+      )}
+    </div>
   );
 }

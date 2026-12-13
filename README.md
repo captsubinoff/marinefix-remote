@@ -57,9 +57,11 @@ npm run test:db           # database security and workflow (needs PostgreSQL 15+
    `select public.make_super_admin('that-email', 'MarineFix Control');`
 3. **Email**: in Supabase *Authentication > SMTP*, add the Resend SMTP details so sign-up and
    invitation emails come from your own domain.
-4. **Edge functions**: `npx supabase functions deploy notify invite-expert email-invoice`, then set
+4. **Edge functions**: `npx supabase functions deploy notify invite-expert email-invoice` (or, in the
+   browser, *Edge Functions > Deploy a new function > Via Editor* and paste each `index.ts`; each file is
+   self-contained for this). Turn JWT verification off for `notify` only. Then set
    secrets: `RESEND_API_KEY`, `MAIL_FROM`, `APP_URL`, `WEBHOOK_SECRET`, `VAPID_PUBLIC_KEY`,
-   `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (generate the VAPID pair with `npx web-push generate-vapid-keys`).
+   `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (make the VAPID pair in the app: *Settings > Make push keys*, or `npx web-push generate-vapid-keys`).
 5. **Webhook**: in *Database > Webhooks*, add one on `notifications` INSERT that calls the `notify`
    function with header `x-webhook-secret: <WEBHOOK_SECRET>`.
 6. **Hosting**: connect this GitHub repo to Vercel/Netlify/Cloudflare Pages. Build command
