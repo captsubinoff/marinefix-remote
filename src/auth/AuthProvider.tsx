@@ -12,6 +12,7 @@ type State =
   | { kind: 'loading' }
   | { kind: 'signedOut' }
   | { kind: 'noProfile'; session: Session }          // signed up, not yet registered or joined
+  | { kind: 'error'; session: Session; message: string }   // could not load the account
   | { kind: 'ready'; session: Session; me: Profile };
 
 const Ctx = createContext<State & { signOut: () => Promise<void>; refresh: () => Promise<void> }>({
@@ -28,6 +29,7 @@ export const useMe = () => {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [checked, setChecked] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const uid = session?.user.id;
   const me = useLiveQuery(() => (uid ? db.profiles.get(uid) : undefined), [uid]);
 
@@ -40,7 +42,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = async () => {
     if (!uid) return;
     try {
-      const { data } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle();
+      const { data, error } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle();
+      if (error && navigator.onLine) { setLoadError(error.message); setChecked(true); return; }
+      setLoadError('');
       if (data) await db.profiles.put(data);
       else await db.profiles.delete(uid);
       await pullAll();
@@ -75,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   else if (!session) state = { kind: 'signedOut' };
   else if (me) state = { kind: 'ready', session, me };
   else if (!checked) state = { kind: 'loading' };
+  else if (loadError) state = { kind: 'error', session, message: loadError };
   else state = { kind: 'noProfile', session };
 
   return <Ctx.Provider value={{ ...state, signOut, refresh }}>{children}</Ctx.Provider>;
