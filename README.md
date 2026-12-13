@@ -51,7 +51,7 @@ npm run test:db           # database security and workflow (needs PostgreSQL 15+
 ```
 
 ## Going live (one-time setup)
-1. **Supabase**: create a project. In *SQL editor*, run the file in `supabase/migrations/`
+1. **Supabase**: create a project. In *SQL editor*, run each file in `supabase/migrations/` in name order
    (or `npx supabase db push` after `npx supabase link`).
 2. **Super admin**: sign up in the app with Captain's email, then in the SQL editor run
    `select public.make_super_admin('that-email', 'MarineFix Control');`

@@ -50,7 +50,7 @@ select public.create_case(:case1, 'Technical', 'Main engine', 'Main engine', 'JC
 select public.t_assert((select count(*) = 1 from public.cases), 'one case after replay');
 select public.t_assert((select status = 'New' from public.cases), 'status New');
 -- ship cannot change a case directly or skip steps
-update public.cases set status = 'Paid';
+select public.t_expect_fail($$ update public.cases set status = 'Paid' $$);
 select public.t_assert((select status = 'New' from public.cases), 'direct update blocked by RLS');
 select public.t_expect_fail($$ select public.approve_po('11111111-1111-1111-1111-111111111111') $$);
 select public.t_expect_fail($$ insert into public.notifications (recipient_id, text) values ('00000000-0000-0000-0000-00000000000a', 'spam') $$);
@@ -157,4 +157,10 @@ select public.set_account_status(:expert, 'suspended');
 reset role;
 select set_config('request.jwt.claim.sub', :expert, false); set role authenticated;
 select public.t_assert((select count(*) = 0 from public.cases), 'suspended expert sees nothing');
+reset role;
+
+-- ---------- internal helpers stay closed to app users
+select set_config('request.jwt.claim.sub', :sa, false); set role authenticated;
+select public.t_expect_fail($$ select public.make_super_admin('other@example.com', 'x') $$);
+select public.t_expect_fail($$ select public.create_expert_profile('00000000-0000-0000-0000-00000000000e', 'x', 'IT', '', '') $$);
 reset role;

@@ -56,6 +56,7 @@ function Gate() {
   const a = useAuth();
   if (a.kind === 'loading') return <div className="empty" style={{ marginTop: 80 }}>Loading MarineFix Remote…</div>;
   if (a.kind === 'signedOut') return <><Top /><main className="solo"><LoginPage /></main></>;
+  if (a.kind === 'error') return <><Top /><main className="solo"><div className="card act"><h2>Your account could not be loaded</h2><p>The server said: <b>{a.message}</b></p><p className="sm">Please send this message to MarineFix Control.</p><div className="row"><button className="btn" onClick={() => location.reload()}>Try again</button><button className="btn gh" onClick={a.signOut}>Sign out</button></div></div></main></>;
   if (a.kind === 'noProfile') return <><Top /><main className="solo"><Onboarding /></main></>;
   if (a.me.status !== 'active') return <><Top /><main className="solo"><div className="card act"><h2>Account {a.me.status}</h2><p>This account has been {a.me.status} by MarineFix Control. Reactivation needs the super admin's approval.</p><button className="btn gh" onClick={a.signOut}>Sign out</button></div></main></>;
   return <Shell />;
