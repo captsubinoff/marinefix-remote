@@ -12,7 +12,33 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="root"></div>
+<div id="root"><div id="boot" style="font-family:system-ui,sans-serif;color:#cfe0ec;background:#07131c;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center">
+  <div style="font-size:20px;font-weight:700">MarineFix Remote</div>
+  <div id="boot-msg">Loading…</div>
+  <button id="boot-reload" style="display:none;padding:10px 18px;border-radius:8px;border:0;background:#e8302a;color:#fff;font-size:16px;font-weight:600">Reload app</button>
+  <div id="boot-err" style="font-size:12px;opacity:.6;max-width:520px;word-break:break-word"></div>
+</div></div>
+<script>
+// Safety net: if the app has not started after a few seconds (old saved copy, failed download, error),
+// show a Reload button instead of a blank page. Reload clears the saved copy first.
+(function () {
+  function fail(why) {
+    var msg = document.getElementById('boot-msg'); if (!msg) return; // app already started
+    msg.textContent = 'The app did not load. Tap Reload to fetch the latest version.';
+    document.getElementById('boot-reload').style.display = 'inline-block';
+    if (why) document.getElementById('boot-err').textContent = String(why).slice(0, 300);
+  }
+  window.addEventListener('error', function (e) { fail(e.message || (e.target && e.target.src ? 'Could not load ' + e.target.src : '')); }, true);
+  window.addEventListener('unhandledrejection', function (e) { fail(e.reason && e.reason.message); });
+  setTimeout(function () { fail(); }, 10000);
+  document.getElementById('boot-reload').onclick = function () {
+    var jobs = [];
+    if ('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+    if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+    Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
+  };
+})();
+</script>
 <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
