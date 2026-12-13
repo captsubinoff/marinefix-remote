@@ -164,3 +164,31 @@ select set_config('request.jwt.claim.sub', :sa, false); set role authenticated;
 select public.t_expect_fail($$ select public.make_super_admin('other@example.com', 'x') $$);
 select public.t_expect_fail($$ select public.create_expert_profile('00000000-0000-0000-0000-00000000000e', 'x', 'IT', '', '') $$);
 reset role;
+
+-- ---------- companies: disable keeps history, delete only without cases
+select set_config('request.jwt.claim.sub', :mgr, false); set role authenticated;
+select public.t_expect_fail($$ select public.delete_company((select id from public.companies limit 1)) $$);  -- not SA
+reset role;
+select set_config('request.jwt.claim.sub', :sa, false); set role authenticated;
+select public.t_expect_fail($$ select public.delete_company((select id from public.companies where name = 'ABC Ship Management')) $$);  -- has cases
+select public.set_company_status((select id from public.companies where name = 'ABC Ship Management'), 'Disabled');
+select public.t_assert((select status = 'suspended' from public.profiles where id = :mgr), 'disable suspends manager');
+select public.set_company_status((select id from public.companies where name = 'ABC Ship Management'), 'Approved');
+select public.t_assert((select status = 'active' from public.profiles where id = :mgr), 'approve reactivates manager');
+reset role;
+select set_config('request.jwt.claim.sub', :other, false); set role authenticated;
+select public.register_company('Temp Manager', 'Supt', '', 'Empty Co', 'a', 'b', '', '');
+reset role;
+select set_config('request.jwt.claim.sub', :sa, false); set role authenticated;
+select public.set_company_status((select id from public.companies where name = 'Empty Co'), 'Approved');
+reset role;
+select set_config('request.jwt.claim.sub', :other, false); set role authenticated;
+select public.add_vessel('9000001', 'MV Empty', 'India');
+reset role;
+select set_config('request.jwt.claim.sub', :sa, false); set role authenticated;
+select public.delete_company((select id from public.companies where name = 'Empty Co'));
+select public.t_assert((select count(*) = 0 from public.companies where name = 'Empty Co'), 'empty company deleted');
+select public.t_assert((select count(*) = 0 from public.vessels where imo = '9000001'), 'its vessel deleted');
+select public.t_assert((select count(*) = 0 from public.profiles where id = :other), 'its manager unlinked');
+select public.t_assert((select count(*) = 1 from public.companies where name = 'ABC Ship Management'), 'other company kept');
+reset role;
