@@ -58,8 +58,33 @@ function Gate() {
   if (a.kind === 'signedOut') return <><Top /><main className="solo"><LoginPage /></main></>;
   if (a.kind === 'error') return <><Top /><main className="solo"><div className="card act"><h2>Your account could not be loaded</h2><p>The server said: <b>{a.message}</b></p><p className="sm">Please send this message to MarineFix Control.</p><div className="row"><button className="btn" onClick={() => location.reload()}>Try again</button><button className="btn gh" onClick={a.signOut}>Sign out</button></div></div></main></>;
   if (a.kind === 'noProfile') return <><Top /><main className="solo"><Onboarding /></main></>;
+  if (a.session.user.user_metadata?.needs_password) return <><Top /><main className="solo"><SetPassword name={a.me.full_name} /></main></>;
   if (a.me.status !== 'active') return <><Top /><main className="solo"><div className="card act"><h2>Account {a.me.status}</h2><p>This account has been {a.me.status} by MarineFix Control. Reactivation needs the super admin's approval.</p><button className="btn gh" onClick={a.signOut}>Sign out</button></div></main></>;
   return <Shell />;
+}
+
+/** First visit from an invite link: the expert chooses a password before anything else. */
+function SetPassword({ name }: { name: string }) {
+  const [pw, setPw] = useState(''), [pw2, setPw2] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pw.length < 8) return setErr('Use at least 8 characters.');
+    if (pw !== pw2) return setErr('The two passwords are not the same.');
+    setBusy(true); setErr('');
+    const { error } = await supabase.auth.updateUser({ password: pw, data: { needs_password: false } });
+    setBusy(false);
+    if (error) setErr(error.message);
+  };
+  return (
+    <form className="card" onSubmit={save} style={{ maxWidth: 440, margin: '30px auto', display: 'grid', gap: 12 }}>
+      <h2>Welcome, {name}</h2>
+      <p style={{ margin: 0 }}>Choose a password. Next time, sign in with your email and this password.</p>
+      <label>New password<small> at least 8 characters</small><input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
+      <label>Type it again<input type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} required /></label>
+      {err && <p role="alert" style={{ margin: 0, color: 'var(--red)', fontWeight: 600 }}>{err}</p>}
+      <button className="btn" disabled={busy}>{busy ? 'Please wait…' : 'Save password and continue'}</button>
+    </form>
+  );
 }
 
 function Shell() {

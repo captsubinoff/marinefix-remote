@@ -62,6 +62,9 @@ npm run test:db           # database security and workflow (needs PostgreSQL 15+
    self-contained for this). Turn JWT verification off for `notify` only. Then set
    secrets: `RESEND_API_KEY`, `MAIL_FROM`, `APP_URL`, `WEBHOOK_SECRET`, `VAPID_PUBLIC_KEY`,
    `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (make the VAPID pair in the app: *Settings > Make push keys*, or `npx web-push generate-vapid-keys`).
+   `APP_URL` is optional for `invite-expert`: without it the link lands on the site the super admin used.
+   Inviting an expert returns a one-time sign-in link the super admin can share (WhatsApp/copy), so it works
+   before custom email is set up; with Resend secrets it is emailed too. The expert sets a password on first visit.
 5. **Webhook**: in *Database > Webhooks*, add one on `notifications` INSERT that calls the `notify`
    function with header `x-webhook-secret: <WEBHOOK_SECRET>`.
 6. **Hosting**: connect this GitHub repo to Vercel/Netlify/Cloudflare Pages. Build command

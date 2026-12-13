@@ -45,14 +45,43 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  const me = await caller(req);
-  if (me?.role !== 'sa') return json({ error: 'Super admin only' }, 403);
-  const { name, email, phone, category } = await req.json();
-  if (!name || !email || !['Technical', 'Electrical', 'IT', 'Marine'].includes(category)) return json({ error: 'Name, email and category are required' }, 400);
-  const db = admin();
-  const { data, error } = await db.auth.admin.inviteUserByEmail(String(email).trim(), { redirectTo: Deno.env.get('APP_URL') || undefined });
-  if (error) return json({ error: error.message }, 400);
-  const { error: e2 } = await db.rpc('create_expert_profile', { p_user: data.user.id, p_name: name, p_category: category, p_email: email, p_phone: phone || '' });
-  if (e2) return json({ error: e2.message }, 400);
-  return json({ ok: true, id: data.user.id });
+  try {
+    const me = await caller(req);
+    if (me?.role !== 'sa') return json({ error: 'Only the super admin can invite experts. Please sign out and in again.' }, 403);
+    const { name, email: rawEmail, phone, category } = await req.json();
+    const email = String(rawEmail || '').trim().toLowerCase();
+    if (!name || !email || !['Technical', 'Electrical', 'IT', 'Marine'].includes(category)) return json({ error: 'Name, email and category are required' }, 400);
+    const db = admin();
+    // Where the link should land: APP_URL secret if set, otherwise the site the super admin is using.
+    const redirectTo = Deno.env.get('APP_URL') || req.headers.get('origin') || undefined;
+
+    // Make a one-time sign-in link without depending on Supabase's own mailer (which only
+    // reaches project team members until custom email is set up). The super admin can share it.
+    let { data, error } = await db.auth.admin.generateLink({ type: 'invite', email, options: { redirectTo, data: { needs_password: true, full_name: name } } });
+    let again = false;
+    if (error && /already|registered|exists/i.test(error.message)) {
+      // Already invited before (for example the first link expired): make a fresh link for the same expert.
+      ({ data, error } = await db.auth.admin.generateLink({ type: 'magiclink', email, options: { redirectTo } }));
+      if (error) return json({ error: error.message }, 400);
+      const { data: p } = await db.from('profiles').select('role').eq('id', data!.user!.id).maybeSingle();
+      if (p && p.role !== 'expert') return json({ error: 'This email already belongs to a company or ship account. Use a different email for the expert.' }, 400);
+      if (p) again = true;
+    }
+    if (error) return json({ error: error.message }, 400);
+    const user = data!.user!, link = data!.properties!.action_link;
+    if (!again) {
+      const { error: e2 } = await db.rpc('create_expert_profile', { p_user: user.id, p_name: name, p_category: category, p_email: email, p_phone: phone || '' });
+      if (e2) return json({ error: e2.message }, 400);
+    }
+    let emailed = false;
+    try {
+      const r = await sendEmail([email], 'Your MarineFix Remote expert account',
+        `<p>Hello ${esc(name)},</p><p>You have been invited as a ${esc(category)} expert on MarineFix Remote.</p>` +
+        `<p><a href="${esc(link)}">Open MarineFix Remote and set your password</a></p><p>This link works once.</p>`);
+      emailed = !!(r as { sent?: boolean }).sent;
+    } catch (_) { /* the super admin can still share the link */ }
+    return json({ ok: true, id: user.id, link, emailed, again });
+  } catch (e) {
+    return json({ error: (e as Error).message || String(e) }, 500);
+  }
 });

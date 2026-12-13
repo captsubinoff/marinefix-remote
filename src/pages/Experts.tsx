@@ -5,7 +5,7 @@ import { useMe } from '../auth/AuthProvider';
 import { Empty, toast } from '../components/ui';
 import { CATEGORIES } from '../lib/constants';
 import { money } from '../lib/format';
-import { supabase } from '../lib/supabase';
+import { callFn } from '../lib/supabase';
 import { db } from '../offline/db';
 import { useCases, useProfiles } from '../offline/hooks';
 import { pullAll, rpc } from '../offline/sync';
@@ -19,16 +19,19 @@ export function ExpertsPage() {
   const cases = useCases();
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState<{ name: string; phone: string; link: string; emailed: boolean } | null>(null);
   if (me.role !== 'sa') return <Empty>Super admin only.</Empty>;
 
   const invite = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget, f = new FormData(form);
     setBusy(true);
-    const { data, error } = await supabase.functions.invoke('invite-expert', { body: Object.fromEntries(f) });
+    const body = Object.fromEntries(f) as Record<string, string>;
+    const { data, error } = await callFn<{ link: string; emailed: boolean }>('invite-expert', body);
     setBusy(false);
-    if (error || data?.error) return toast(`Not invited: ${data?.error || error?.message}`);
-    form.reset(); toast('Invitation email sent'); await pullAll();
+    if (error || !data) return toast(`Not invited: ${error}`);
+    setSent({ name: body.name, phone: body.phone || '', link: data.link, emailed: data.emailed });
+    form.reset(); toast('Expert added'); await pullAll();
   };
   const setStatus = async (id: string, s: string) => {
     if (s === 'active' && !confirm('Reactivate this expert? They will see their assigned cases again.')) return;
@@ -48,8 +51,9 @@ export function ExpertsPage() {
           <label>Phone<input name="phone" /></label>
         </div>
         <button className="btn" disabled={busy}>Send invitation</button>
-        <p className="sm mute" style={{ margin: 0 }}>The expert gets an email to set their password. They only ever see the cases you assign them, with the vessel hidden.</p>
+        <p className="sm mute" style={{ margin: 0 }}>You get a one-time sign-in link to send the expert (WhatsApp or email). They open it and set their password. They only ever see the cases you assign them, with the vessel hidden.</p>
       </form>
+      {sent && <InviteLink {...sent} onClose={() => setSent(null)} />}
       <div className="list">
         {experts.map((p) => {
           const ct = contacts.find((x) => x.id === p.id);
@@ -83,5 +87,25 @@ export function ExpertsPage() {
         {!experts.length && <Empty>No experts yet. Invite your first expert above.</Empty>}
       </div>
     </>
+  );
+}
+
+/** The one-time link for a newly invited expert, with Copy and WhatsApp buttons. */
+function InviteLink({ name, phone, link, emailed, onClose }: { name: string; phone: string; link: string; emailed: boolean; onClose: () => void }) {
+  const text = `Hello ${name}, you are invited as an expert on MarineFix Remote. Open this link to sign in and set your password (it works once): ${link}`;
+  const digits = phone.replace(/[^\d]/g, '');
+  const wa = `https://wa.me/${phone.trim().startsWith('+') && digits ? digits : ''}?text=${encodeURIComponent(text)}`;
+  const copy = async () => { try { await navigator.clipboard.writeText(text); toast('Copied. Paste it to the expert.'); } catch { toast('Select the link and copy it'); } };
+  return (
+    <div className="card act" style={{ display: 'grid', gap: 10, marginBottom: 12 }} role="status">
+      <h3>Send this link to {name}</h3>
+      <p style={{ margin: 0 }}>{emailed ? 'An email with this link was also sent. ' : ''}The link works once and expires after a while. If it expires, invite the same email again for a fresh link.</p>
+      <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label="Invite link" />
+      <div className="row">
+        <a className="btn" href={wa} target="_blank" rel="noreferrer">Send on WhatsApp</a>
+        <button type="button" className="btn b2" onClick={copy}>Copy message</button>
+        <button type="button" className="btn gh" onClick={onClose}>Done</button>
+      </div>
+    </div>
   );
 }
