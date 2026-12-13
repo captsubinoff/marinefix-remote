@@ -187,3 +187,5 @@ a.case{display:block;text-decoration:none;color:inherit}
   .inv,.inv *{visibility:visible}
   .inv{position:absolute;inset:0 auto auto 0;width:100%}
 }
+.iconb .so-label{margin-inline-start:6px}
+@media (max-width:520px){.iconb .so-label{display:none}}

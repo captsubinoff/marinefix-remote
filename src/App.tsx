@@ -100,9 +100,27 @@ function Shell() {
   );
 }
 
+/** Always reachable from the top bar, whatever state the account is in. */
+function SignOutButton() {
+  const a = useAuth();
+  const out = useOutbox();
+  const go = () => {
+    if (out.length && !confirm('Some changes have not been sent yet. Signing out deletes them from this device. Sign out anyway?')) return;
+    void a.signOut();
+  };
+  return (
+    <button className="iconb" onClick={go} aria-label="Sign out" title="Sign out" style={{ width: 'auto', padding: '0 10px', display: 'flex', alignItems: 'center', color: '#fff', font: '600 14px Barlow' }}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" /></svg>
+      <span className="so-label">Sign out</span>
+    </button>
+  );
+}
+
 function WaitingApproval({ rejected, name }: { rejected: boolean; name: string }) {
+  const a = useAuth();
   return <div className="card act"><h2>{rejected ? 'Registration not approved' : 'Waiting for approval'}</h2>
-    <p style={{ margin: '8px 0 0' }}>{rejected ? `MarineFix Control did not approve ${name}. Contact MarineFix Control for details.` : `Thanks for registering ${name}. MarineFix Control will check your company details. Once approved you can add your vessels and invite your crews.`}</p></div>;
+    <p style={{ margin: '8px 0 0' }}>{rejected ? `MarineFix Control did not approve ${name}. Contact MarineFix Control for details.` : `Thanks for registering ${name}. MarineFix Control will check your company details. Once approved you can add your vessels and invite your crews.`}</p>
+    <button className="btn gh" style={{ marginTop: 12 }} onClick={a.signOut}>Sign out</button></div>;
 }
 
 function Top() {
@@ -121,6 +139,7 @@ function Top() {
         {online ? 'Online' : <b>Offline</b>}{waiting ? <> · <b>{waiting} waiting to send</b></> : null}{failed ? <> · <b style={{ color: '#ffb35c' }}>{failed} not sent</b></> : null}
       </span>
       {a.kind === 'ready' && <Bell userId={a.me.id} />}
+      {a.kind !== 'loading' && a.kind !== 'signedOut' && <SignOutButton />}
     </div></header>
   );
 }
