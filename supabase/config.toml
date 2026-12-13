@@ -1,0 +1,20 @@
+# Supabase CLI settings for local development (supabase start).
+project_id = "marinefix-remote"
+
+[api]
+port = 54321
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+enable_signup = true
+
+[auth.email]
+enable_confirmations = true
+
+[functions.notify]
+verify_jwt = false
