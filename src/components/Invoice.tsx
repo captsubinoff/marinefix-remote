@@ -4,7 +4,7 @@ import { billableHours, fmtD, hms, num2 } from '../lib/format';
 import { amountInWords, fyLabel, invoiceTotals, type Invoice, type InvoiceLine } from '../lib/invoice';
 import type { Billing, Case, Company, Settings, Vessel } from '../lib/types';
 import { Dialog, toast } from './ui';
-import { supabase } from '../lib/supabase';
+import { callFn } from '../lib/supabase';
 
 /** The tax invoice, laid out like Captain's model invoice (model-invoice.xlsx). */
 export function InvoiceDoc({ c, v, s }: { c: Case; v: Invoice; s: Settings }) {
@@ -68,9 +68,9 @@ export function InvoiceView({ c, v, s, canEmail, onClose }: { c: Case; v: Invoic
   const [busy, setBusy] = useState(false);
   const email = async () => {
     setBusy(true);
-    const { error } = await supabase.functions.invoke('email-invoice', { body: { case_id: c.id } });
+    const { error } = await callFn('email-invoice', { case_id: c.id });
     setBusy(false);
-    toast(error ? `Email not sent: ${error.message}` : 'Invoice emailed to the company');
+    toast(error ? `Email not sent: ${error}` : 'Invoice emailed to the company');
   };
   return (
     <Dialog title={`Invoice ${v.no || ''}`} onClose={onClose} wide>

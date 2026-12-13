@@ -35,3 +35,18 @@ export function errText(e: unknown): string {
   if (/Failed to fetch|NetworkError|network/i.test(m)) return 'No connection. Saved on this device and will send when online.';
   return m;
 }
+
+/** Call a server function and return its own error message (not just "non-2xx status code"). */
+export async function callFn<T = Record<string, unknown>>(name: string, body: Record<string, unknown>): Promise<{ data?: T; error?: string }> {
+  const { data, error } = await supabase.functions.invoke(name, { body });
+  if (!error) return (data as { error?: string })?.error ? { error: (data as { error: string }).error } : { data: data as T };
+  const ctx = (error as { context?: unknown }).context;
+  if (ctx instanceof Response) {
+    try { const j = await ctx.clone().json(); if (j?.error || j?.message || j?.msg) return { error: j.error || j.message || j.msg }; } catch { /* not json */ }
+    if (ctx.status === 404) return { error: `The "${name}" function is not set up in Supabase yet.` };
+    if (ctx.status === 401) return { error: 'Not signed in, or the function has "Verify JWT" switched on. Please sign in again.' };
+    return { error: `Server error ${ctx.status}` };
+  }
+  if (/Failed to send a request/i.test(error.message)) return { error: `Could not reach the "${name}" function. It may not be set up in Supabase yet, or you are offline.` };
+  return { error: error.message };
+}
