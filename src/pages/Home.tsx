@@ -18,7 +18,7 @@ export function HomePage() {
         <p className="mute" style={{ margin: '6px 0 0' }}>{me.full_name}{vessel ? ` · ${vessel.name} · IMO ${vessel.imo}` : ''}</p></div>
       <div className="rounds">
         {CATEGORIES.map((k) => (
-          <button key={k} className="round" onClick={() => nav(`/new/${k}`)}>
+          <button key={k} className="round" onClick={() => nav(`/new/${encodeURIComponent(k)}`)}>
             <span className="c"><Icon d={CAT_INFO[k].icon} /></span><b>{k}</b><small>{CAT_INFO[k].d}</small>
           </button>
         ))}

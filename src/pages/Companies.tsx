@@ -4,6 +4,7 @@ import { useMe } from '../auth/AuthProvider';
 import { Empty, Pager, toast } from '../components/ui';
 import { fmtD } from '../lib/format';
 import { isResolved, useCases, useCompanies, useProfiles, useVessels } from '../offline/hooks';
+import { db } from '../offline/db';
 import { pullAll, resetCursors, rpc } from '../offline/sync';
 
 const PER = 15;
@@ -23,6 +24,21 @@ export function CompaniesPage() {
     .sort((a, b) => (a.status === 'Pending' ? -1 : 0) - (b.status === 'Pending' ? -1 : 0) || a.name.localeCompare(b.name));
   const pg = Math.min(page, Math.max(0, Math.ceil(list.length / PER) - 1));
   const setStatus = async (id: string, s: string) => { const r = await rpc('set_company_status', { p_company: id, p_status: s }, 'Company status'); toast(r.ok ? `Company ${s.toLowerCase()}` : r.error); if (r.ok) await pullAll(); };
+  const disable = (co: { id: string; name: string }) =>
+    confirm(`Disable ${co.name}?\n\nIts manager and crew are suspended and cannot work in the app. All cases, invoices and history are kept. You can Approve it again later.`) && setStatus(co.id, 'Disabled');
+  const remove = async (co: { id: string; name: string }) => {
+    if (!confirm(`Delete ${co.name} permanently?\n\nIts vessels are removed and its manager and crew must register again. This cannot be undone.`)) return;
+    const r = await rpc('delete_company', { p_company: co.id }, 'Delete company');
+    if (!r.ok) return toast(r.error);
+    const vids = (await db.vessels.where('company_id').equals(co.id).toArray()).map((v) => v.id);
+    await db.transaction('rw', db.companies, db.vessels, db.profiles, async () => {
+      await db.profiles.where('company_id').equals(co.id).delete();
+      if (vids.length) await db.profiles.where('vessel_id').anyOf(vids).delete();
+      await db.vessels.where('company_id').equals(co.id).delete();
+      await db.companies.delete(co.id);
+    });
+    toast(`${co.name} deleted`);
+  };
   const transfer = async (vid: string, name: string) => {
     const to = prompt('Transfer to which company? Type its exact name.');
     const co = companies.find((c) => c.name.toLowerCase() === (to || '').trim().toLowerCase());
@@ -37,7 +53,7 @@ export function CompaniesPage() {
       <h1>Companies and vessels</h1>
       <div className="row" style={{ margin: '12px 0' }}>
         <input type="search" placeholder="Search company, vessel or IMO" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} style={{ flex: '1 1 220px' }} aria-label="Search" />
-        <select value={st} onChange={(e) => { setSt(e.target.value); setPage(0); }} style={{ width: 'auto' }} aria-label="Status"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+        <select value={st} onChange={(e) => { setSt(e.target.value); setPage(0); }} style={{ width: 'auto' }} aria-label="Status"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Disabled</option></select>
       </div>
       <div className="list">
         {list.slice(pg * PER, pg * PER + PER).map((co) => {
@@ -53,6 +69,10 @@ export function CompaniesPage() {
                 <div className="row">
                   {co.status !== 'Approved' && <button className="btn sm" onClick={() => setStatus(co.id, 'Approved')}>Approve</button>}
                   {co.status === 'Pending' && <button className="btn gh sm" onClick={() => setStatus(co.id, 'Rejected')}>Reject</button>}
+                  {co.status === 'Approved' && <button className="btn gh sm" onClick={() => disable(co)}>Disable</button>}
+                  {cases.some((c) => c.company_id === co.id)
+                    ? <span className="sm mute" title="Companies with cases are kept for history and invoices. Use Disable.">Has cases</span>
+                    : <button className="btn gh sm" style={{ color: 'var(--red)' }} onClick={() => remove(co)}>Delete</button>}
                 </div>
               </div>
               {openCo === co.id && (

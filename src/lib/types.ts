@@ -11,7 +11,7 @@ export interface Profile {
 export interface Contact { id: string; email: string; phone: string }
 export interface Company {
   id: string; name: string; billing_a1: string; billing_a2: string; gstin: string; state_code: string;
-  email: string; phone: string; status: 'Pending' | 'Approved' | 'Rejected'; created_at: string; updated_at: string;
+  email: string; phone: string; status: 'Pending' | 'Approved' | 'Rejected' | 'Disabled'; created_at: string; updated_at: string;
 }
 export interface Vessel { id: string; imo: string; name: string; flag: string; company_id: string; join_code: string; updated_at: string }
 export interface Quote { mode: 'hour' | 'task'; hours: number; rate: number; amount: number; note: string }

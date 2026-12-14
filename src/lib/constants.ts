@@ -1,12 +1,13 @@
 // Product constants carried over from the approved prototype.
-export const CATEGORIES = ['Technical', 'Electrical', 'IT', 'Marine'] as const;
+export const CATEGORIES = ['Technical', 'Electrical', 'IT', 'Marine', 'Nav & Radio'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CAT_INFO: Record<Category, { d: string; icon: string }> = {
   Technical: { d: 'Engines, pumps, purifiers, compressors', icon: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>' },
   Electrical: { d: 'Generators, switchboards, motors', icon: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>' },
   IT: { d: 'VSAT, email, PCs, network', icon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>' },
-  Marine: { d: 'Navigation, radar, ECDIS, GMDSS', icon: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 12H3a9 9 0 0 0 18 0h-2M8 10h8"/>' },
+  Marine: { d: 'Deck, cargo, mooring, safety, hull', icon: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 12H3a9 9 0 0 0 18 0h-2M8 10h8"/>' },
+  'Nav & Radio': { d: 'Radar, ECDIS, gyro, AIS, GMDSS', icon: '<path d="M12 13v8M8 21h8"/><circle cx="12" cy="11" r="2"/><path d="M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M5.6 4.6a9 9 0 0 0 0 12.8M18.4 4.6a9 9 0 0 1 0 12.8"/>' },
 };
 
 // Auto-suggest phrases while typing (per category, plus common replies).
@@ -14,7 +15,8 @@ export const SUGGESTIONS: Record<Category | 'any', string[]> = {
   Technical: ['Main engine', 'jacket cooling water temperature high', 'lube oil pressure low', 'purifier overflow alarm', 'air compressor not building pressure', 'exhaust gas temperature deviation', 'fuel injection', 'boiler flame failure', 'alarm code', 'readings attached'],
   Electrical: ['440 V switchboard', 'low insulation alarm', 'earth fault', 'generator not taking load', 'breaker tripping', 'AVR', 'synchronising failure', 'megger reading', 'motor overload', 'readings attached'],
   IT: ['VSAT down', 'ACU searching', 'modem no lock', 'email not syncing', 'ECDIS no GPS input', 'network switch', 'printer offline', 'restarted already', 'error message', 'screenshot attached'],
-  Marine: ['gyro compass error', 'radar no targets', 'AIS not transmitting', 'ECDIS alarm', 'GMDSS', 'magnetron', 'VSWR alarm', 'echo sounder', 'steering gear', 'screenshot attached'],
+  Marine: ['mooring winch', 'hatch cover', 'cargo pump', 'ballast operation', 'lifeboat davit', 'fire detection alarm', 'hull damage', 'anchor windlass', 'steering gear', 'photo attached'],
+  'Nav & Radio': ['gyro compass error', 'radar no targets', 'AIS not transmitting', 'ECDIS alarm', 'GMDSS', 'VHF / MF-HF radio', 'magnetron', 'VSWR alarm', 'echo sounder', 'screenshot attached'],
   any: ['Please advise', 'Done, no change', 'Will check and revert', 'Photo attached', 'See attachment no. ', 'Can we call now?', 'Problem solved, thank you'],
 };
 
