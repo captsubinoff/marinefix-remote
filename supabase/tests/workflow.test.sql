@@ -192,3 +192,8 @@ select public.t_assert((select count(*) = 0 from public.vessels where imo = '900
 select public.t_assert((select count(*) = 0 from public.profiles where id = :other), 'its manager unlinked');
 select public.t_assert((select count(*) = 1 from public.companies where name = 'ABC Ship Management'), 'other company kept');
 reset role;
+
+-- ---------- fifth category
+select public.create_expert_profile(:other, 'Radio Officer', 'Nav & Radio', 'r@example.com', '');
+select public.t_assert((select category::text = 'Nav & Radio' from public.profiles where id = :other), 'Nav & Radio expert');
+select public.t_assert((select seller->>'tagline' like '%Nav & Radio' from public.settings), 'tagline updated');

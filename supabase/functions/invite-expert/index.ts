@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     if (me?.role !== 'sa') return json({ error: 'Only the super admin can invite experts. Please sign out and in again.' }, 403);
     const { name, email: rawEmail, phone, category } = await req.json();
     const email = String(rawEmail || '').trim().toLowerCase();
-    if (!name || !email || !['Technical', 'Electrical', 'IT', 'Marine'].includes(category)) return json({ error: 'Name, email and category are required' }, 400);
+    if (!name || !email || !['Technical', 'Electrical', 'IT', 'Marine', 'Nav & Radio'].includes(category)) return json({ error: 'Name, email and category are required' }, 400);
     const db = admin();
     // Where the link should land: APP_URL secret if set, otherwise the site the super admin is using.
     const redirectTo = Deno.env.get('APP_URL') || req.headers.get('origin') || undefined;
