@@ -1,6 +1,7 @@
 import { Component, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
+import './lib/install'; // listen for the browser's install offer as early as possible
 import App from './App';
 import './styles.css';
 
