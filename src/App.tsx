@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { HashRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth, useMe } from './auth/AuthProvider';
+import { InstallBanner } from './components/Install';
 import { Icon, Toaster } from './components/ui';
 import { configured, supabase } from './lib/supabase';
 import { fmtT } from './lib/format';
@@ -47,6 +48,7 @@ export default function App() {
       <HashRouter>
         <Gate />
       </HashRouter>
+      <InstallBanner />
       <Toaster />
     </AuthProvider>
   );

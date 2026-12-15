@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useAuth, useMe } from '../auth/AuthProvider';
+import { InstallCard } from '../components/Install';
 import { toast } from '../components/ui';
 import { ROLE_LABEL } from '../lib/constants';
 import { fmtT } from '../lib/format';
@@ -28,6 +29,7 @@ export function AccountPage() {
       <div className="card"><h3>Notifications</h3>
         <p className="sm" style={{ margin: '4px 0 8px' }}>Get an alert on this phone, tablet or computer when something needs you, even when the app is closed.</p>
         <button className="btn b2" onClick={async () => toast(await enablePush(me.id))}>Turn on notifications</button></div>
+      <InstallCard />
       <div className="card"><h3>Sync</h3>
         <p className="sm" style={{ margin: '4px 0 8px' }}>Last synced {last ? fmtT(last.value as number) : 'never'}. {out.filter((o) => !o.error).length} changes waiting to send.</p>
         {out.some((o) => o.error) && <><p className="sm" style={{ color: 'var(--red)', margin: 0 }}>These were refused by the server:</p>
