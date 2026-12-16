@@ -210,3 +210,11 @@ a.case{display:block;text-decoration:none;color:inherit}
 .tree li::before{content:"";position:absolute;inset-inline-start:-27px;top:3px;width:15px;height:15px;border-radius:50%;background:var(--card);border:3px solid var(--line)}
 .tree li.on::before{background:var(--red);border-color:var(--red)}
 .tree li.done::before{background:var(--ok);border-color:var(--ok)}
+.brand .logo{display:flex;align-items:center;background:#fff;border-radius:10px;padding:3px 8px;height:40px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.brand .logo img{height:34px;width:auto;display:block}
+.iconb.demo{width:auto;padding:0 10px;display:flex;align-items:center;font:600 14px Barlow;text-decoration:none;border:1.5px solid rgba(255,255,255,.35)}
+.iconb.demo svg{fill:none;stroke:currentColor;stroke-width:2}
+.side a.demo-side{margin-top:14px;border:1.5px dashed var(--line);flex-wrap:wrap}
+.side a.demo-side small{flex-basis:100%;padding-inline-start:32px;color:var(--mute);font-weight:500;font-size:12px;margin-top:-4px}
+.hero .brandlogo{height:64px;width:auto;margin:0 auto 10px;display:block}
+@media (max-width:520px){.iconb.demo .so-label{display:inline}}

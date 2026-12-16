@@ -108,7 +108,10 @@ function Shell() {
     <>
       <Top />
       <div className="shell">
-        <nav className="side" aria-label="Main">{links}</nav>
+        <nav className="side" aria-label="Main">{links}
+          {me.role === 'sa' && <a href="/demo.html" target="_blank" rel="noopener" className="demo-side">
+            <Icon d={'<circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l6-3.5z"/>'} />Client demo <small>opens in a new tab</small></a>}
+        </nav>
         <main id="main">
           {blocked ? <WaitingApproval rejected={company!.status === 'Rejected'} name={company!.name} />
             : unlinked ? <Onboarding rejoin />
@@ -165,14 +168,19 @@ function Top() {
   const waiting = out.filter((o) => !o.error).length, failed = out.filter((o) => o.error).length;
   return (
     <header className="top"><div className="in">
-      <a className="brand" href="#/" aria-label="MarineFix Remote home">
-        <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" strokeWidth="3" /><circle cx="20" cy="20" r="4" fill="#e8302a" /><path d="M20 2v10M20 28v10M2 20h10M28 20h10M7.3 7.3l7 7M25.7 25.7l7 7M7.3 32.7l7-7M25.7 14.3l7-7" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>
+      <a className="brand" href="#/" aria-label="MarineFix Remote by Mariner's Update, home">
+        <span className="logo"><img src="/brand/logo.webp" alt="Mariner's Update" /></span>
         <span>MarineFix Remote</span>
       </a>
       <span className="sp" />
       <span className="net" title={failed ? 'Some changes were refused. Open Account to see them.' : undefined}>
         {online ? 'Online' : <b>Offline</b>}{waiting ? <> · <b>{waiting} waiting to send</b></> : null}{failed ? <> · <b style={{ color: '#ffb35c' }}>{failed} not sent</b></> : null}
       </span>
+      {a.kind === 'ready' && a.me.role === 'sa' && (
+        <a className="iconb demo" href="/demo.html" target="_blank" rel="noopener" title="Open the client demo (no login needed)">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M10 8.5v7l6-3.5z" fill="currentColor" /></svg>
+          <span className="so-label">Demo</span>
+        </a>)}
       {a.kind === 'ready' && <Bell userId={a.me.id} />}
       {a.kind !== 'loading' && a.kind !== 'signedOut' && <SignOutButton />}
     </div></header>
