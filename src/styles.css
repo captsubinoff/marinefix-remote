@@ -205,3 +205,8 @@ a.case{display:block;text-decoration:none;color:inherit}
 .iosg-arrow.top{top:8px;right:18px}
 @keyframes iosg-b{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--d,10px))}}
 .iosg-arrow.top{--d:-10px}
+.tree{list-style:none;padding:0 0 0 18px;border-inline-start:3px solid var(--line);display:grid;gap:10px}
+.tree li{position:relative;padding-inline-start:8px}
+.tree li::before{content:"";position:absolute;inset-inline-start:-27px;top:3px;width:15px;height:15px;border-radius:50%;background:var(--card);border:3px solid var(--line)}
+.tree li.on::before{background:var(--red);border-color:var(--red)}
+.tree li.done::before{background:var(--ok);border-color:var(--ok)}

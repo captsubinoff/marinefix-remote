@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { HashRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { HashRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth, useMe } from './auth/AuthProvider';
 import { InstallBanner } from './components/Install';
 import { Icon, Toaster } from './components/ui';
@@ -21,6 +21,7 @@ import { MemoryPage } from './pages/Memory';
 import { NewCasePage } from './pages/NewCase';
 import { Onboarding } from './pages/Onboarding';
 import { SettingsPage } from './pages/Settings';
+import { WelcomePage } from './pages/Welcome';
 import type { Role } from './lib/constants';
 
 const I = {
@@ -56,6 +57,8 @@ export default function App() {
 
 function Gate() {
   const a = useAuth();
+  const loc = useLocation();
+  if (loc.pathname === '/welcome' && a.kind !== 'loading') return <><Top /><main className="solo"><WelcomePage /></main></>;
   if (a.kind === 'loading') return <div className="empty" style={{ marginTop: 80 }}>Loading MarineFix Remote…</div>;
   if (a.kind === 'signedOut') return <><Top /><main className="solo"><LoginPage /></main></>;
   if (a.kind === 'error') return <><Top /><main className="solo"><div className="card act"><h2>Your account could not be loaded</h2><p>The server said: <b>{a.message}</b></p><p className="sm">Please send this message to MarineFix Control.</p><div className="row"><button className="btn" onClick={() => location.reload()}>Try again</button><button className="btn gh" onClick={a.signOut}>Sign out</button></div></div></main></>;
@@ -80,7 +83,12 @@ function SetPassword({ name }: { name: string }) {
   return (
     <form className="card" onSubmit={save} style={{ maxWidth: 440, margin: '30px auto', display: 'grid', gap: 12 }}>
       <h2>Welcome, {name}</h2>
-      <p style={{ margin: 0 }}>Choose a password. Next time, sign in with your email and this password.</p>
+      <ol className="tree" style={{ margin: 0 }}>
+        <li className="done">1. Invitation opened</li>
+        <li className="on"><b>2. Choose your password</b> (you are here)</li>
+        <li>3. Start helping ships</li>
+      </ol>
+      <p style={{ margin: 0 }}>Next time, sign in with your email and this password.</p>
       <label>New password<small> at least 8 characters</small><input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
       <label>Type it again<input type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} required /></label>
       {err && <p role="alert" style={{ margin: 0, color: 'var(--red)', fontWeight: 600 }}>{err}</p>}

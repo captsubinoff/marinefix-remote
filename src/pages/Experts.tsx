@@ -92,14 +92,14 @@ export function ExpertsPage() {
 
 /** The one-time link for a newly invited expert, with Copy and WhatsApp buttons. */
 function InviteLink({ name, phone, link, emailed, onClose }: { name: string; phone: string; link: string; emailed: boolean; onClose: () => void }) {
-  const text = `Hello ${name}, you are invited as an expert on MarineFix Remote. Open this link to sign in and set your password (it works once): ${link}`;
+  const text = `Hello ${name}, you are invited as an expert on MarineFix Remote. Open this link, tap Continue and choose your password. No sign-up needed: ${link}`;
   const digits = phone.replace(/[^\d]/g, '');
   const wa = `https://wa.me/${phone.trim().startsWith('+') && digits ? digits : ''}?text=${encodeURIComponent(text)}`;
   const copy = async () => { try { await navigator.clipboard.writeText(text); toast('Copied. Paste it to the expert.'); } catch { toast('Select the link and copy it'); } };
   return (
     <div className="card act" style={{ display: 'grid', gap: 10, marginBottom: 12 }} role="status">
       <h3>Send this link to {name}</h3>
-      <p style={{ margin: 0 }}>{emailed ? 'An email with this link was also sent. ' : ''}The link works once and expires after a while. If it expires, invite the same email again for a fresh link.</p>
+      <p style={{ margin: 0 }}>{emailed ? 'An email with this link was also sent. ' : ''}The expert opens it, taps <b>Continue</b> and chooses a password. No sign-up or sign-in needed. If it says the link has expired, invite the same email again for a fresh one.</p>
       <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label="Invite link" />
       <div className="row">
         <a className="btn" href={wa} target="_blank" rel="noreferrer">Send on WhatsApp</a>

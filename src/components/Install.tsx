@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { dismiss, install, isIOSOtherBrowser, isIPad, markInstalled, useInstall } from '../lib/install';
 import { toast } from './ui';
 
@@ -54,7 +54,10 @@ async function doInstall() {
 export function InstallBanner() {
   const { state, dismissed } = useInstall();
   const [guide, setGuide] = useState(false);
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => { const f = () => setHash(location.hash); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   if (guide) return <IosGuide onClose={() => setGuide(false)} />;
+  if (hash.startsWith('#/welcome')) return null;   // don't cover an expert's first-time setup
   if (dismissed || (state !== 'prompt' && state !== 'ios')) return null;
   return (
     <div className="install" role="dialog" aria-label="Install the app">
