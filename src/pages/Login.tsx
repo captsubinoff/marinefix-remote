@@ -51,7 +51,7 @@ export function LoginPage() {
   };
 
   const hero = (
-    <div className="hero"><span className="tag">Troubleshooting required?</span><h1>MarineFix Remote</h1>
+    <div className="hero"><img className="brandlogo" src="/brand/logo.webp" alt="Mariner's Update" /><span className="tag">Troubleshooting required?</span><h1>MarineFix Remote</h1>
       <p className="mute" style={{ margin: '6px 0 0' }}>Remote technical, electrical, IT and marine support for ships.</p></div>
   );
 
@@ -95,7 +95,8 @@ export function LoginPage() {
             : <button type="button" className="btn gh sm" onClick={() => { setMode('up'); setError(''); }}>New here? Create an account</button>}
           {mode === 'in' && <button type="button" className="btn gh sm" onClick={() => { setMode('reset'); setError(''); }}>Forgot password</button>}
         </div>
-        <p className="sm mute" style={{ margin: 0 }}>Experts don't create an account here: use the invitation email from MarineFix Control.</p>
+        <p className="sm mute" style={{ margin: 0 }}>Experts don't create an account here: open the invitation link from MarineFix Control.</p>
+        <a className="btn gh sm" href="/demo.html" target="_blank" rel="noopener" style={{ justifySelf: 'start' }}>See how it works: open the demo</a>
       </form>
     </div>
   );

@@ -34,7 +34,7 @@ export function WelcomePage() {
 
   return (
     <div style={{ maxWidth: 460, margin: '30px auto' }}>
-      <div className="hero"><span className="tag">Expert invitation</span><h1>Welcome to MarineFix Remote</h1>
+      <div className="hero"><img className="brandlogo" src="/brand/logo.webp" alt="Mariner's Update" /><span className="tag">Expert invitation</span><h1>Welcome to MarineFix Remote</h1>
         <p className="mute" style={{ margin: '6px 0 0' }}>MarineFix Control has invited you to help ships as a remote expert.</p></div>
       <div className="card" style={{ display: 'grid', gap: 12, marginTop: 16 }}>
         <ol className="tree" style={{ margin: 0 }}>
