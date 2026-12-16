@@ -58,9 +58,10 @@ Deno.serve(async (req) => {
     // Make a one-time sign-in link without depending on Supabase's own mailer (which only
     // reaches project team members until custom email is set up). The super admin can share it.
     let { data, error } = await db.auth.admin.generateLink({ type: 'invite', email, options: { redirectTo, data: { needs_password: true, full_name: name } } });
-    let again = false;
+    let again = false, linkType = 'invite';
     if (error && /already|registered|exists/i.test(error.message)) {
       // Already invited before (for example the first link expired): make a fresh link for the same expert.
+      linkType = 'magiclink';
       ({ data, error } = await db.auth.admin.generateLink({ type: 'magiclink', email, options: { redirectTo } }));
       if (error) return json({ error: error.message }, 400);
       const { data: p } = await db.from('profiles').select('role').eq('id', data!.user!.id).maybeSingle();
@@ -68,7 +69,12 @@ Deno.serve(async (req) => {
       if (p) again = true;
     }
     if (error) return json({ error: error.message }, 400);
-    const user = data!.user!, link = data!.properties!.action_link;
+    // Share a link to OUR welcome page carrying the token, not Supabase's one-time verify URL:
+    // WhatsApp/email link previews open URLs automatically, which used up the one-time link
+    // before the expert tapped it. The welcome page only uses the token when the expert taps Continue.
+    const user = data!.user!;
+    const site = (redirectTo || '').replace(/\/+$/, '');
+    const link = `${site}/#/welcome?th=${encodeURIComponent(data!.properties!.hashed_token)}&ty=${linkType}`;
     if (!again) {
       const { error: e2 } = await db.rpc('create_expert_profile', { p_user: user.id, p_name: name, p_category: category, p_email: email, p_phone: phone || '' });
       if (e2) return json({ error: e2.message }, 400);
